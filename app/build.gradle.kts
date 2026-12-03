@@ -22,13 +22,13 @@ android {
     productFlavors {
         create("owner") {
             dimension = "edition"
-            applicationId = "ai.crtc.office.owner"
-            resValue("string", "app_name", "CRTC Office Owner")
+            applicationId = "ai.crtc.commandcenter.owner"
+            resValue("string", "app_name", "CRTC Command Center Owner")
         }
         create("workforce") {
             dimension = "edition"
-            applicationId = "ai.crtc.office.workforce"
-            resValue("string", "app_name", "CRTC Office Workforce")
+            applicationId = "ai.crtc.commandcenter.workforce"
+            resValue("string", "app_name", "CRTC Command Center Workforce")
         }
     }
 
