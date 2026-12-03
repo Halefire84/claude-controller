@@ -45,10 +45,10 @@ APK outputs:
 
 CI is configured to use the existing self-hosted Android runner. Normal pushes do not create public releases or submit apps to stores. Store signing, AAB generation, and submission are separate release gates.
 
-## Security direction
+## Security direction and current gap
 
-- No provider API keys or OAuth tokens in app preferences, prompts, source control, or model context.
-- Mobile apps use short-lived scoped sessions with backend-enforced roles.
+- **Known legacy gap:** the existing Claude Controller stores an Anthropic API key in encrypted Android preferences and calls Anthropic directly from the phone. Encryption at rest is useful, but it is not the target multi-user security model.
+- **Required migration:** move provider credentials to the authenticated backend/worker; mobile apps use short-lived scoped sessions with backend-enforced roles.
 - Confidential and restricted work stays local unless an explicit, audited policy says otherwise.
 - The Ollama service is never exposed directly to the public internet.
 - Payments, legal signatures, tax submissions, and store publication require explicit authorization.
