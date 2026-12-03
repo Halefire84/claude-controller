@@ -13,7 +13,7 @@
         android:networkSecurityConfig="@xml/network_security_config">
 
         <activity
-            android:name=".MainActivity"
+            android:name=".CommandCenterActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>

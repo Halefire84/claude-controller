@@ -1,4 +1,4 @@
-name: Build APK
+name: CRTC Office Android CI
 
 on:
   push:
@@ -7,12 +7,13 @@ on:
     branches: [ main ]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-
+  android:
+    # Use the existing CRTC self-hosted Android runner; no paid hosted minutes.
+    runs-on: [self-hosted, Linux, X64, crtc, android-sdk]
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -22,66 +23,30 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Set up Gradle cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-${{ hashFiles('**/*.gradle.kts', '**/libs.versions.toml') }}
-          restore-keys: gradle-
-
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
-
-      - name: Decode keystore
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > ${{ runner.temp }}/release.jks
-
-      - name: Build release APK
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+      - name: Verify Android SDK
         run: |
-          ./gradlew assembleRelease --no-daemon \
-            -Pandroid.injected.signing.store.file=${{ runner.temp }}/release.jks \
-            -Pandroid.injected.signing.store.password=${{ secrets.KEYSTORE_PASS }} \
-            -Pandroid.injected.signing.key.alias=${{ secrets.KEYSTORE_ALIAS }} \
-            -Pandroid.injected.signing.key.password=${{ secrets.KEYSTORE_PASS }}
+          test -d "${ANDROID_HOME:-/opt/android-sdk}"
+          java -version
+          ./gradlew --version
 
-      - name: Build debug APK (PRs only)
-        if: github.event_name == 'pull_request'
-        run: ./gradlew assembleDebug --no-daemon
+      - name: Build and test both editions
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon \
+            testOwnerDebugUnitTest \
+            testWorkforceDebugUnitTest \
+            assembleOwnerDebug \
+            assembleWorkforceDebug
 
-      - name: Upload APK artifact
+      - name: Upload Owner and Workforce APKs
         uses: actions/upload-artifact@v4
-        if: github.event_name == 'pull_request'
         with:
-          name: debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
-          retention-days: 30
+          name: crtc-office-android-debug
+          path: |
+            app/build/outputs/apk/owner/debug/*.apk
+            app/build/outputs/apk/workforce/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
 
-      - name: Get version name
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        id: version
-        run: echo "VERSION=$(date +'%Y.%m.%d')-$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
-
-      - name: Create GitHub Release
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v${{ steps.version.outputs.VERSION }}
-          name: Claude Controller ${{ steps.version.outputs.VERSION }}
-          body: |
-            ## Claude Controller — Release Build
-
-            AI job runner for Android. Streams Claude API responses, runs job queues, includes Receptionist Pack.
-
-            **Install:** Download the APK below, enable "Install from unknown sources" on your Android device, tap to install.
-
-            **Requires:** Your own Anthropic API key (enter in Settings after install).
-
-            Built automatically from main branch.
-          files: app/build/outputs/apk/release/app-release.apk
-          draft: false
-          prerelease: false
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+# Store signing, AAB generation, and store submission are separate gated workflows.
+# A normal push must never publish an app or create a public release.
