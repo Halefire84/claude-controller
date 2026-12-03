@@ -1,8 +1,8 @@
-# CRTC Office for Android
+# CRTC Command Center for Android
 
 **CRTC AI's business workspace — Owner and Workforce editions.**
 
-CRTC Office is being rebuilt from the existing Claude Controller Android codebase and STARSHIP's deterministic local-first foundation. The product direction is a professional work system: projects, assigned work, AI-assisted document and website production, reusable workflows, team onboarding, and accountable execution.
+CRTC Command Center is being rebuilt from the existing Claude Controller Android codebase and STARSHIP's deterministic local-first foundation. The product direction is a professional work system: projects, assigned work, AI-assisted document and website production, reusable workflows, team onboarding, and accountable execution.
 
 This repository is the Android client. The authoritative permissions, task state, provider routing, integrations, and audit history belong in the CRTC backend—not in the APK.
 
@@ -10,8 +10,8 @@ This repository is the Android client. The authoritative permissions, task state
 
 - Legacy Android job runner and Receptionist Pack remain in the codebase during migration.
 - Phase 1 adds two installable product flavors:
-  - **CRTC Office Owner** — package: `ai.crtc.office.owner`
-  - **CRTC Office Workforce** — package: `ai.crtc.office.workforce`
+  - **CRTC Command Center Owner** — package: `ai.crtc.office.owner`
+  - **CRTC Command Center Workforce** — package: `ai.crtc.office.workforce`
 - Both flavors share the existing Android source while the navigation, identity, and backend integration are migrated.
 - The legacy Android namespace is intentionally retained during this transition.
 - The new flavors are not yet approved for employee deployment or store release. Server-side role enforcement and authenticated backend sessions must be completed first.
@@ -55,7 +55,7 @@ CI is configured to use the existing self-hosted Android runner. Normal pushes d
 
 ## Commercial positioning
 
-CRTC Office is intended to be sold as a professional business workspace, with Owner/Workforce seats and hosted, self-hosted, or hybrid deployment options. Pricing will be set only after the first complete workflow is tested with real users and its support and operating costs are measured.
+CRTC Command Center is intended to be sold as a professional business workspace, with Owner/Workforce seats and hosted, self-hosted, or hybrid deployment options. Pricing will be set only after the first complete workflow is tested with real users and its support and operating costs are measured.
 
 ## License
 
