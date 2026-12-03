@@ -65,7 +65,7 @@ Chain jobs into queues that run automatically, passing output from one step to t
 - EncryptedSharedPreferences (API key stored securely)
 - ViewBinding
 - Kotlin Coroutines + Flow
-- GitHub Actions CI → signed release APK on every push
+- CI on `main` (`.github/workflows/build.yml`) runs on `ubuntu-latest`. Pull requests build a **debug** APK only. Pushes to `main` build a signed release APK only if the `KEYSTORE_*` GitHub Actions secrets are set. Do not treat a CI artifact as a Play-store release until those secrets and a store listing exist. Draft PR #4 and commit c157880 propose further gating and a self-hosted runner; that is not on `main` yet.
 
 ---
 
