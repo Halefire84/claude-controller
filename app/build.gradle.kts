@@ -15,6 +15,22 @@ android {
         versionName = "1.0.0"
     }
 
+    // Distinct install identities; both editions can coexist during rollout.
+    // Keep the legacy namespace until the UI/package migration is complete.
+    flavorDimensions += "edition"
+    productFlavors {
+        create("owner") {
+            dimension = "edition"
+            applicationId = "ai.crtc.office.owner"
+            resValue("string", "app_name", "CRTC Office Owner")
+        }
+        create("workforce") {
+            dimension = "edition"
+            applicationId = "ai.crtc.office.workforce"
+            resValue("string", "app_name", "CRTC Office Workforce")
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
