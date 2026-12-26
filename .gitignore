@@ -10,3 +10,10 @@ local.properties
 *.keystore
 keystore.properties
 .kotlin/
+# Secrets / env
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+key.properties
